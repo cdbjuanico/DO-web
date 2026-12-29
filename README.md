@@ -33,3 +33,12 @@ Vite proxies `/api` requests to the API server during development.
 
 No database driver or connection is included. Database selection and configuration
 can be added once the database choice is finalized.
+
+## Orders
+
+The order form posts to the Express API. Until a database is selected, submitted
+orders are appended to `server/data/orders.jsonl` on the server machine. This local
+file is ignored by Git and is intended as temporary, single-server storage; back it
+up and do not expose it publicly. Replace this storage layer with the selected
+database before deploying multiple server instances. Ham orders save a separate
+quantity for each selected size, so one order can include multiple ham sizes.

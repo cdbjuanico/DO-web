@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { products } from "./data/products.js";
+import OrderPage from "./pages/OrderPage.jsx";
 
-function SiteHeader({ isCatalogue }) {
+function SiteHeader({ activePage }) {
   return (
     <header className="site-header">
       <a className="brand" href="/" aria-label="Daddy's Oven home">
@@ -9,11 +10,14 @@ function SiteHeader({ isCatalogue }) {
         <span className="brand-name">Daddy&apos;s Oven</span>
       </a>
       <nav className="navigation" aria-label="Main navigation">
-        <a className={!isCatalogue ? "navigation-link is-active" : "navigation-link"} href="/">
+        <a className={activePage === "home" ? "navigation-link is-active" : "navigation-link"} href="/">
           Home
         </a>
-        <a className={isCatalogue ? "navigation-link is-active" : "navigation-link"} href="/products">
+        <a className={activePage === "products" ? "navigation-link is-active" : "navigation-link"} href="/products">
           Products
+        </a>
+        <a className={activePage === "order" ? "navigation-link is-active" : "navigation-link"} href="/order">
+          Order
         </a>
       </nav>
     </header>
@@ -81,6 +85,9 @@ function HomePage() {
               <a className="text-link" href="/products">
                 View the catalogue <span aria-hidden="true">→</span>
               </a>
+              <a className="button button-dark featured-order-button" href={`/order?product=${featuredProduct.id}`}>
+                Order this product <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </article>
         </section>
@@ -114,6 +121,9 @@ function CataloguePage() {
               </span>
               <h2>{product.name}</h2>
               <p>{product.description}</p>
+              <a className="button button-dark" href={`/order?product=${product.id}`}>
+                Order this product <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </article>
         ))}
@@ -129,12 +139,19 @@ function CataloguePage() {
 }
 
 export default function App() {
-  const isCatalogue = window.location.pathname === "/products";
+  const path = window.location.pathname;
+  const activePage = path === "/products" ? "products" : path === "/order" ? "order" : "home";
 
   return (
     <>
-      <SiteHeader isCatalogue={isCatalogue} />
-      {isCatalogue ? <CataloguePage /> : <HomePage />}
+      <SiteHeader activePage={activePage} />
+      {activePage === "order" ? (
+        <OrderPage />
+      ) : activePage === "products" ? (
+        <CataloguePage />
+      ) : (
+        <HomePage />
+      )}
     </>
   );
 }
