@@ -1,15 +1,39 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run build:vercel",
-  "outputDirectory": "client/dist",
+  "services": {
+    "client": {
+      "root": "client/",
+      "buildCommand": "npm run build:vercel",
+      "outputDirectory": "dist",
+      "rewrites": [
+        {
+          "source": "/products",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/order",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    "server": {
+      "root": "server/",
+      "framework": "express",
+      "entrypoint": "src/vercel.js"
+    }
+  },
   "rewrites": [
     {
-      "source": "/products",
-      "destination": "/index.html"
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "server"
+      }
     },
     {
-      "source": "/order",
-      "destination": "/index.html"
+      "source": "/(.*)",
+      "destination": {
+        "service": "client"
+      }
     }
   ]
 }

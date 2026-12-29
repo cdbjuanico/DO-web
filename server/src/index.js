@@ -17,7 +17,9 @@ const receivingMethods = new Set(["pickup", "delivery"]);
 const paymentMethods = new Set(["qr", "bank-transfer"]);
 let orderWriteQueue = Promise.resolve();
 
-await mkdir(dirname(ordersFile), { recursive: true });
+if (!isVercel) {
+  await mkdir(dirname(ordersFile), { recursive: true });
+}
 
 app.use(express.json({ limit: "16kb" }));
 
@@ -159,6 +161,8 @@ app.post("/api/orders", async (request, response) => {
 
   return response.status(201).json({ id: order.id });
 });
+
+export default app;
 
 app.listen(port, () => {
   console.log(`API server listening on http://localhost:${port}`);

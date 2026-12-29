@@ -38,15 +38,22 @@ can be added once the database choice is finalized.
 ## Deploying to Vercel
 
 Import the repository into Vercel with the repository root as the project root.
-The included `vercel.json` runs `npm run build:vercel`, publishes `client/dist`,
-and rewrites the `/products` and `/order` client routes to the Vite entry point.
+The included `vercel.json` defines two Vercel Services in one project:
+
+- **client** builds the Vite app from `client/` and serves the storefront routes.
+- **server** runs the Express app from `server/src/vercel.js`; public `/api/*`
+  requests route to this service.
+
 No environment variables are required for the storefront deployment.
 
-The Vercel build hides order links and the order form. `POST /api/orders` returns
-`503` until durable order storage is configured. The local JSONL file store is
-for development only; Vercel Functions have ephemeral filesystems, so it must not
-be used for production orders. After choosing a durable store, replace the
-deployment API stub and enable the ordering UI.
+The Vercel client build hides order links and the order form. `POST /api/orders`
+returns `503` until durable order storage is configured. The local JSONL file
+store is for development only; Vercel Services have ephemeral filesystems, so it
+must not be used for production orders. After choosing a durable store, enable
+the order form and replace the disabled order-storage path.
+
+Vercel Services are in beta. For local service routing, install the Vercel CLI
+and run `vercel dev --local` from the repository root.
 
 ## Orders
 
