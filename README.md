@@ -29,7 +29,7 @@ Vite proxies `/api` requests to the API server during development.
 
 - `npm run dev` — start the client and API in development mode
 - `npm run build` — build the client for production
-- `npm run build:vercel` — build the Vercel storefront with online ordering disabled
+- `npm run build:vercel` — build the static Vercel POC
 - `npm start` — start the API server
 
 No database driver or connection is included. Database selection and configuration
@@ -38,22 +38,15 @@ can be added once the database choice is finalized.
 ## Deploying to Vercel
 
 Import the repository into Vercel with the repository root as the project root.
-The included `vercel.json` defines two Vercel Services in one project:
+The included `vercel.json` builds and serves the Vite client as a static
+single-page app. React Router handles page navigation in the browser, and Vercel
+rewrites direct requests to `/products` and `/order` to the app entry point.
+The Express server is not part of the Vercel deployment.
 
-- **client** builds the Vite app from `client/` and serves the storefront routes.
-- **server** runs the Express app from `server/src/vercel.js`; public `/api/*`
-  requests route to this service.
-
-No environment variables are required for the storefront deployment.
-
-The Vercel client build hides order links and the order form. `POST /api/orders`
-returns `503` until durable order storage is configured. The local JSONL file
-store is for development only; Vercel Services have ephemeral filesystems, so it
-must not be used for production orders. After choosing a durable store, enable
-the order form and replace the disabled order-storage path.
-
-Vercel Services are in beta. For local service routing, install the Vercel CLI
-and run `vercel dev --local` from the repository root.
+The order form uses a client-only demo confirmation in the Vercel build. Demo
+submissions are not sent or saved. Local development continues to post orders to
+Express and store them in the JSONL file described below. No environment
+variables are required for the Vercel POC.
 
 ## Orders
 

@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { products } from "../data/products.js";
+
+const isDemoMode = __ORDER_SUBMISSION_MODE__ === "demo";
 
 const hamSizes = [
   { value: "small", label: "Small", detail: "Under 1 kg" },
@@ -19,7 +22,8 @@ function FieldError({ children }) {
 }
 
 export default function OrderPage() {
-  const requestedProduct = new URLSearchParams(window.location.search).get("product");
+  const [searchParams] = useSearchParams();
+  const requestedProduct = searchParams.get("product");
   const [form, setForm] = useState(() => ({
     customerName: "",
     phone: "",
@@ -68,6 +72,13 @@ export default function OrderPage() {
     setSubmitError("");
     setFieldErrors({});
 
+    if (isDemoMode) {
+      const demoReference = Math.random().toString(36).slice(2, 8).toUpperCase();
+      setOrderId(`DEMO-${demoReference}`);
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
@@ -107,8 +118,9 @@ export default function OrderPage() {
           <p className="eyebrow">Order request received</p>
           <h1>Thank you, {form.customerName}.</h1>
           <p>
-            Your request has been saved. Daddy&apos;s Oven will follow up to
-            confirm the details and payment.
+            {isDemoMode
+              ? "This is a demo confirmation. No order was sent or saved."
+              : "Your request has been saved. Daddy's Oven will follow up to confirm the details and payment."}
           </p>
           <p className="order-items-summary">
             {isHam
@@ -120,10 +132,12 @@ export default function OrderPage() {
                   .join(" · ")
               : `${form.quantity} × ${selectedProduct?.name}`}
           </p>
-          <p className="order-reference">Order reference: {orderId}</p>
-          <a className="button button-dark" href="/">
+          <p className="order-reference">
+            {isDemoMode ? "Demo reference" : "Order reference"}: {orderId}
+          </p>
+          <Link className="button button-dark" to="/">
             Back to home
-          </a>
+          </Link>
         </section>
       </main>
     );
@@ -138,6 +152,11 @@ export default function OrderPage() {
       </div>
 
       <form className="order-form" onSubmit={submitOrder}>
+        {isDemoMode && (
+          <p className="form-demo-notice" role="note">
+            POC demo: submissions only show a sample confirmation. They are not sent or saved.
+          </p>
+        )}
         <fieldset className="form-section">
           <legend>01 / Your details</legend>
           <div className="form-grid">
@@ -353,17 +372,24 @@ export default function OrderPage() {
           <p className="submit-error" role="alert">{submitError}</p>
         )}
         <div className="form-submit">
-          <p>Your order request will be saved and confirmed by Daddy&apos;s Oven.</p>
+          <p>
+            {isDemoMode
+              ? "Demo mode: this form does not create an actual order."
+              : "Your order request will be saved and confirmed by Daddy's Oven."}
+          </p>
           <button className="button button-dark" disabled={isSubmitting} type="submit">
-            {isSubmitting ? "Sending order…" : "Submit order"} <span aria-hidden="true">↗</span>
+            {isSubmitting
+              ? isDemoMode ? "Preparing confirmation…" : "Sending order…"
+              : isDemoMode ? "Show demo confirmation" : "Submit order"}
+            <span aria-hidden="true">↗</span>
           </button>
         </div>
       </form>
 
       <footer className="site-footer">
-        <a className="text-link" href="/products">
+        <Link className="text-link" to="/products">
           <span aria-hidden="true">←</span> Back to products
-        </a>
+        </Link>
         <span>Daddy&apos;s Oven</span>
       </footer>
     </main>

@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   define: {
-    __ORDERING_ENABLED__: JSON.stringify(mode !== "vercel"),
+    __ORDER_SUBMISSION_MODE__: JSON.stringify(mode === "vercel" ? "demo" : "api"),
   },
   server: {
     proxy: {

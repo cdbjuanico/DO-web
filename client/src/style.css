@@ -750,6 +750,16 @@ a {
   line-height: 1.5;
 }
 
+.form-demo-notice {
+  margin: 24px 0 0;
+  border-left: 3px solid var(--olive);
+  padding: 12px 14px;
+  background: #f3f3eb;
+  color: #4e573b;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
 .form-submit {
   display: flex;
   align-items: center;

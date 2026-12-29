@@ -1,26 +1,25 @@
 import { useState } from "react";
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
 import { products } from "./data/products.js";
 import OrderPage from "./pages/OrderPage.jsx";
 
-function SiteHeader({ activePage, orderingEnabled }) {
+function SiteHeader() {
   return (
     <header className="site-header">
-      <a className="brand" href="/" aria-label="Daddy's Oven home">
+      <Link className="brand" to="/" aria-label="Daddy's Oven home">
         <span className="brand-mark" aria-hidden="true">D</span>
         <span className="brand-name">Daddy&apos;s Oven</span>
-      </a>
+      </Link>
       <nav className="navigation" aria-label="Main navigation">
-        <a className={activePage === "home" ? "navigation-link is-active" : "navigation-link"} href="/">
+        <NavLink className={({ isActive }) => isActive ? "navigation-link is-active" : "navigation-link"} to="/" end>
           Home
-        </a>
-        <a className={activePage === "products" ? "navigation-link is-active" : "navigation-link"} href="/products">
+        </NavLink>
+        <NavLink className={({ isActive }) => isActive ? "navigation-link is-active" : "navigation-link"} to="/products">
           Products
-        </a>
-        {orderingEnabled && (
-          <a className={activePage === "order" ? "navigation-link is-active" : "navigation-link"} href="/order">
-            Order
-          </a>
-        )}
+        </NavLink>
+        <NavLink className={({ isActive }) => isActive ? "navigation-link is-active" : "navigation-link"} to="/order">
+          Order
+        </NavLink>
       </nav>
     </header>
   );
@@ -40,7 +39,7 @@ function ProductArtwork({ product }) {
   );
 }
 
-function HomePage({ orderingEnabled }) {
+function HomePage() {
   const [featuredProduct] = useState(
     () => products[Math.floor(Math.random() * products.length)],
   );
@@ -55,9 +54,9 @@ function HomePage({ orderingEnabled }) {
             Welcome to Daddy&apos;s Oven — a home for the good food we love to
             share.
           </p>
-          <a className="button button-dark" href="/products">
+          <Link className="button button-dark" to="/products">
             Explore our products <span aria-hidden="true">↗</span>
-          </a>
+          </Link>
         </div>
         <div className="hero-note" aria-hidden="true">
           <span className="note-line" />
@@ -74,9 +73,9 @@ function HomePage({ orderingEnabled }) {
               <p className="eyebrow">A good place to start</p>
               <h2 id="featured-title">On the menu</h2>
             </div>
-            <a className="text-link" href="/products">
+            <Link className="text-link" to="/products">
               See all products <span aria-hidden="true">→</span>
-            </a>
+            </Link>
           </div>
           <article className="featured-card">
             <ProductArtwork product={featuredProduct} />
@@ -84,14 +83,12 @@ function HomePage({ orderingEnabled }) {
               <span className="product-kicker">Featured from Daddy&apos;s Oven</span>
               <h3>{featuredProduct.name}</h3>
               <p>{featuredProduct.description}</p>
-              <a className="text-link" href="/products">
+              <Link className="text-link" to="/products">
                 View the catalogue <span aria-hidden="true">→</span>
-              </a>
-              {orderingEnabled && (
-                <a className="button button-dark featured-order-button" href={`/order?product=${featuredProduct.id}`}>
-                  Order this product <span aria-hidden="true">↗</span>
-                </a>
-              )}
+              </Link>
+              <Link className="button button-dark featured-order-button" to={`/order?product=${featuredProduct.id}`}>
+                Order this product <span aria-hidden="true">↗</span>
+              </Link>
             </div>
           </article>
         </section>
@@ -105,7 +102,7 @@ function HomePage({ orderingEnabled }) {
   );
 }
 
-function CataloguePage({ orderingEnabled }) {
+function CataloguePage() {
   return (
     <main className="catalogue page-width">
       <div className="catalogue-heading">
@@ -125,63 +122,53 @@ function CataloguePage({ orderingEnabled }) {
               </span>
               <h2>{product.name}</h2>
               <p>{product.description}</p>
-              {orderingEnabled && (
-                <a className="button button-dark" href={`/order?product=${product.id}`}>
-                  Order this product
-                </a>
-              )}
+              <Link className="button button-dark" to={`/order?product=${product.id}`}>
+                Order this product
+              </Link>
             </div>
           </article>
         ))}
       </div>
       <footer className="site-footer">
-        <a className="text-link" href="/">
+        <Link className="text-link" to="/">
           <span aria-hidden="true">←</span> Back to home
-        </a>
+        </Link>
         <span>More good things coming soon.</span>
       </footer>
     </main>
   );
 }
 
-function OrderingUnavailablePage() {
+function NotFoundPage() {
   return (
     <main className="order-page page-width">
       <section className="order-confirmation">
-        <p className="eyebrow">Online ordering</p>
-        <h1>Ordering is coming soon.</h1>
-        <p>
-          We&apos;re setting up secure order storage. Browse the catalogue in
-          the meantime.
-        </p>
-        <a className="button button-dark" href="/products">
-          Browse products
-        </a>
+        <p className="eyebrow">Page not found</p>
+        <h1>That page isn&apos;t here.</h1>
+        <Link className="button button-dark" to="/products">Browse products</Link>
       </section>
     </main>
   );
 }
 
-export default function App() {
-  const path = window.location.pathname;
-  const orderingEnabled = __ORDERING_ENABLED__;
-  const activePage =
-    path === "/products"
-      ? "products"
-      : path === "/order" && orderingEnabled
-        ? "order"
-        : "home";
-
+function AppRoutes() {
   return (
     <>
-      <SiteHeader activePage={activePage} orderingEnabled={orderingEnabled} />
-      {path === "/order" ? (
-        orderingEnabled ? <OrderPage /> : <OrderingUnavailablePage />
-      ) : activePage === "products" ? (
-        <CataloguePage orderingEnabled={orderingEnabled} />
-      ) : (
-        <HomePage orderingEnabled={orderingEnabled} />
-      )}
+      <SiteHeader />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/products" element={<CataloguePage />} />
+        <Route path="/order" element={<OrderPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }
