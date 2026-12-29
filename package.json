@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "concurrently -k -n client,server \"npm run dev -w client\" \"npm run dev -w server\"",
     "build": "npm run build -w client",
+    "build:vercel": "npm run build:vercel -w client",
     "start": "npm run start -w server"
   },
   "devDependencies": {

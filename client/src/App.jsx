@@ -2,7 +2,7 @@ import { useState } from "react";
 import { products } from "./data/products.js";
 import OrderPage from "./pages/OrderPage.jsx";
 
-function SiteHeader({ activePage }) {
+function SiteHeader({ activePage, orderingEnabled }) {
   return (
     <header className="site-header">
       <a className="brand" href="/" aria-label="Daddy's Oven home">
@@ -16,9 +16,11 @@ function SiteHeader({ activePage }) {
         <a className={activePage === "products" ? "navigation-link is-active" : "navigation-link"} href="/products">
           Products
         </a>
-        <a className={activePage === "order" ? "navigation-link is-active" : "navigation-link"} href="/order">
-          Order
-        </a>
+        {orderingEnabled && (
+          <a className={activePage === "order" ? "navigation-link is-active" : "navigation-link"} href="/order">
+            Order
+          </a>
+        )}
       </nav>
     </header>
   );
@@ -38,7 +40,7 @@ function ProductArtwork({ product }) {
   );
 }
 
-function HomePage() {
+function HomePage({ orderingEnabled }) {
   const [featuredProduct] = useState(
     () => products[Math.floor(Math.random() * products.length)],
   );
@@ -85,9 +87,11 @@ function HomePage() {
               <a className="text-link" href="/products">
                 View the catalogue <span aria-hidden="true">→</span>
               </a>
-              <a className="button button-dark featured-order-button" href={`/order?product=${featuredProduct.id}`}>
-                Order this product <span aria-hidden="true">↗</span>
-              </a>
+              {orderingEnabled && (
+                <a className="button button-dark featured-order-button" href={`/order?product=${featuredProduct.id}`}>
+                  Order this product <span aria-hidden="true">↗</span>
+                </a>
+              )}
             </div>
           </article>
         </section>
@@ -101,7 +105,7 @@ function HomePage() {
   );
 }
 
-function CataloguePage() {
+function CataloguePage({ orderingEnabled }) {
   return (
     <main className="catalogue page-width">
       <div className="catalogue-heading">
@@ -121,9 +125,11 @@ function CataloguePage() {
               </span>
               <h2>{product.name}</h2>
               <p>{product.description}</p>
-              <a className="button button-dark" href={`/order?product=${product.id}`}>
-                Order this product <span aria-hidden="true">↗</span>
-              </a>
+              {orderingEnabled && (
+                <a className="button button-dark" href={`/order?product=${product.id}`}>
+                  Order this product
+                </a>
+              )}
             </div>
           </article>
         ))}
@@ -138,19 +144,43 @@ function CataloguePage() {
   );
 }
 
+function OrderingUnavailablePage() {
+  return (
+    <main className="order-page page-width">
+      <section className="order-confirmation">
+        <p className="eyebrow">Online ordering</p>
+        <h1>Ordering is coming soon.</h1>
+        <p>
+          We&apos;re setting up secure order storage. Browse the catalogue in
+          the meantime.
+        </p>
+        <a className="button button-dark" href="/products">
+          Browse products
+        </a>
+      </section>
+    </main>
+  );
+}
+
 export default function App() {
   const path = window.location.pathname;
-  const activePage = path === "/products" ? "products" : path === "/order" ? "order" : "home";
+  const orderingEnabled = __ORDERING_ENABLED__;
+  const activePage =
+    path === "/products"
+      ? "products"
+      : path === "/order" && orderingEnabled
+        ? "order"
+        : "home";
 
   return (
     <>
-      <SiteHeader activePage={activePage} />
-      {activePage === "order" ? (
-        <OrderPage />
+      <SiteHeader activePage={activePage} orderingEnabled={orderingEnabled} />
+      {path === "/order" ? (
+        orderingEnabled ? <OrderPage /> : <OrderingUnavailablePage />
       ) : activePage === "products" ? (
-        <CataloguePage />
+        <CataloguePage orderingEnabled={orderingEnabled} />
       ) : (
-        <HomePage />
+        <HomePage orderingEnabled={orderingEnabled} />
       )}
     </>
   );
